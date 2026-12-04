@@ -25,7 +25,8 @@ Then it writes a log and shows a Windows toast notification.
 
 Safety features:
 
-- **One run per day** — a second trigger on the same day is skipped.
+- **One run per day** - a second trigger on the same day is skipped.
+- **Safe preview** - `-Mode report` runs never touch the daily state or consume the day.
 - **Single instance** — a named mutex prevents overlapping runs.
 - **Retry on failure** — Task Scheduler retries 3 times, 10 minutes apart.
 - **Crash-resistant** — a heartbeat file records the last phase, so a killed run is detected and resumed next time instead of blocking the whole day.
@@ -131,7 +132,9 @@ powershell -File winget-daily.ps1 -Force
 Start-ScheduledTask -TaskName WingetDailyUpdate
 ```
 
-`-Force` bypasses the once-per-day guard.
+`-Force` bypasses the once-per-day guard. A `-Mode` run is a **preview**: it never
+writes `last-run.json` / `run-state.json` and does not consume the day's run, so the
+scheduled update still happens normally.
 
 ---
 

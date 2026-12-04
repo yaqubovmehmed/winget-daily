@@ -90,6 +90,7 @@ function Write-Log {
 #>
 function Set-RunState {
     param([Parameter(Mandatory)][string]$Phase)
+    if (-not $script:Record) { return }
     try {
         $obj = [ordered]@{
             ProcessId     = $PID
@@ -374,7 +375,9 @@ $result = [ordered]@{
     message      = ''
     logFile      = $LogFile
 }
-$record = $true
+$record = -not [bool]$Mode
+# -Mode bilan qo'lda sinov: hech qanday holat yozilmaydi va kunlik chegara band qilinmaydi.
+$script:Record = $record
 
 try {
     Write-Log ('=' * 70)
@@ -395,7 +398,7 @@ try {
     # ---- kunlik chegara: kuniga faqat 1 marta -------------------------------
     # Diqqat: mutex allaqachon qo'lda, ya'ni boshqa nusxa ishlamayapti.
     # Shuning uchun "running" holati faqat oldingi nusxa o'ldirilganini bildiradi.
-    if (-not $Force -and (Test-Path $LastRunPath)) {
+    if (-not $Force -and $record -and (Test-Path $LastRunPath)) {
         $last = $null
         try { $last = Get-Content -Path $LastRunPath -Raw -Encoding UTF8 | ConvertFrom-Json } catch { }
         if ($last -and $last.date -eq $result.date) {
@@ -424,7 +427,7 @@ try {
     }
 
     $result.status = 'running'
-    $result | ConvertTo-Json -Depth 5 | Set-Content -Path $LastRunPath -Encoding UTF8
+    if ($record) { $result | ConvertTo-Json -Depth 5 | Set-Content -Path $LastRunPath -Encoding UTF8 }
     Set-RunState -Phase 'tekshirish'
 
     # ---- 1. tekshirish ------------------------------------------------------
