@@ -20,18 +20,27 @@
 
 .PARAMETER SelfTest
     Parserni namunaviy matnda sinaydi. Hech narsa o'zgartirmaydi.
+
+.PARAMETER Quiet
+    Konsolga hech narsa yozmaydi, faqat log faylga yozadi.
+    Task Scheduler "-WindowStyle Hidden" bilan ishga tushirsa avtomatik yoqiladi.
 #>
 [CmdletBinding()]
 param(
     [switch]$Force,
     [ValidateSet('report', 'auto')]
     [string]$Mode,
-    [switch]$SelfTest
+    [switch]$SelfTest,
+    [switch]$Quiet
 )
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$ScriptVersion = '2.0.1'
+$ScriptVersion = '2.0.2'
+
+# Task Scheduler "-WindowStyle Hidden" bilan ishga tushirsa, konsol yozuvi
+# (Write-Host) osilib qolishi mumkin. Bunday holatda faqat faylga yozamiz.
+$script:Quiet = $Quiet.IsPresent -or ([Environment]::CommandLine -match '(?i)-windowstyle\s+hidden')
 
 $Root        = $PSScriptRoot
 $ConfigPath  = Join-Path $Root 'config.json'
@@ -65,6 +74,7 @@ function Write-Log {
         [IO.File]::AppendAllText($LogFile, $line + "`r`n", (New-Object System.Text.UTF8Encoding($false)))
     } catch { }
     # Write-Host hech qachon skriptni to'xtatmasin (konsol yopilgan bo'lishi mumkin)
+    if ($script:Quiet) { return }
     try {
         switch ($Level) {
             'WARN'  { Write-Host $line -ForegroundColor Yellow }
@@ -368,6 +378,7 @@ $record = $true
 
 try {
     Write-Log ('=' * 70)
+    Set-RunState -Phase 'boshlanish'
     Write-Log "Boshlandi. v$ScriptVersion | PowerShell $($PSVersionTable.PSVersion) | $env:COMPUTERNAME\$env:USERNAME"
 
     $cfg = Read-Config
