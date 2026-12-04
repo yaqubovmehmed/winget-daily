@@ -25,8 +25,8 @@ Then it writes a log and shows a Windows toast notification.
 
 Safety features:
 
-- **One run per day** - a second trigger on the same day is skipped.
-- **Safe preview** - `-Mode report` runs never touch the daily state or consume the day.
+- **One run per day** — a second trigger on the same day is skipped.
+- **Safe preview** — `-Mode report` runs never touch the daily state or consume the day.
 - **Single instance** — a named mutex prevents overlapping runs.
 - **Retry on failure** — Task Scheduler retries 3 times, 10 minutes apart.
 - **Crash-resistant** — a heartbeat file records the last phase, so a killed run is detected and resumed next time instead of blocking the whole day.
